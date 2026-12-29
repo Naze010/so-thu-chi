@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#eaf2ff" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sổ Thu Chi" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Sổ Thu Chi Cá Nhân</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <!-- SheetJS for MB Bank Excel Statement Import -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Font: Plus Jakarta Sans + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================================================
+     * LIQUID GLASS DESIGN SYSTEM — LIGHT MODE & DARK MODE
+     * ======================================================================== */
+    :root, [data-theme="light"] {
+      --bg-base: #eaf2ff;
+      --bg-gradient: linear-gradient(155deg, #e7f1ff 0%, #f4edff 48%, #e5fbf5 100%);
+      --orb-1: rgba(56, 189, 248, 0.36);
+      --orb-2: rgba(167, 139, 250, 0.32);
+      --orb-3: rgba(52, 211, 153, 0.28);
+
+      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.44));
+      --glass-surface-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(248, 250, 252, 0.68));
+      --glass-sub: rgba(255, 255, 255, 0.56);
+      --glass-sub-hover: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --glass-border-subtle: rgba(148, 163, 184, 0.24);
+      --glass-specular: inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(148, 163, 184, 0.16);
+      --glass-shadow: 0 14px 36px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+      --dock-bg: rgba(255, 255, 255, 0.74);
+      --modal-backdrop: rgba(15, 23, 42, 0.32);
+      --input-bg: rgba(255, 255, 255, 0.78);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --emerald: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --rose: #e11d48;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --amber: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --accent: #2563eb;
+      --accent-2: #6366f1;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --violet: #7c3aed;
+      --violet-soft: rgba(139, 92, 246, 0.15);
+
+      --chart-grid: rgba(100, 116, 139, 0.12);
+      --chart-tick: #64748b;
+      --chart-border: rgba(255, 255, 255, 0.9);
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #050814;
+      --bg-gradient: linear-gradient(155deg, #050814 0%, #0b1126 52%, #07131e 100%);
+      --orb-1: rgba(56, 189, 248, 0.25);
+      --orb-2: rgba(139, 92, 246, 0.26);
+      --orb-3: rgba(16, 185, 129, 0.20);
+
+      --glass-surface: linear-gradient(145deg, rgba(30, 41, 59, 0.56), rgba(15, 23, 42, 0.34));
+      --glass-surface-strong: linear-gradient(145deg, rgba(22, 32, 54, 0.88), rgba(12, 18, 34, 0.78));
+      --glass-sub: rgba(15, 23, 42, 0.48);
+      --glass-sub-hover: rgba(30, 41, 59, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-border-subtle: rgba(148, 163, 184, 0.16);
+      --glass-specular: inset 0 1.5px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+      --glass-shadow: 0 16px 42px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.25);
+      --dock-bg: rgba(15, 23, 42, 0.72);
+      --modal-backdrop: rgba(2, 6, 23, 0.68);
+      --input-bg: rgba(15, 23, 42, 0.66);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.18);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.18);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --violet: #c084fc;
+      --violet-soft: rgba(168, 85, 247, 0.2);
+
+      --chart-grid: rgba(148, 163, 184, 0.10);
+      --chart-tick: #94a3b8;
+      --chart-border: rgba(15, 23, 42, 0.85);
+    }
+
+    :root {
+      --radius-xl: 26px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg-base);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.25s ease;
+    }
+
+    /* Animated Liquid Orbs behind glass */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px; height: 340px;
+      top: -90px; left: -80px;
+      background: var(--orb-1);
+    }
+
+    .orb-2 {
+      width: 320px; height: 320px;
+      top: 18%; right: -100px;
+      background: var(--orb-2);
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 300px; height: 300px;
+      bottom: -80px; left: 22%;
+      background: var(--orb-3);
+      animation-delay: -11s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, 20px) scale(1.1); }
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px calc(104px + var(--safe-bottom));
+    }
+
+    /* Liquid Glass Card */
+    .glass {
+      background: var(--glass-surface);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      border-radius: var(--radius-lg);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .month-picker {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular), 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .month-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .month-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+    .month-label {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 7px;
+      min-width: 74px;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    .glass-pill-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: var(--glass-specular), 0 4px 12px rgba(15, 23, 42, 0.06);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    }
+
+    .glass-pill-btn:active { transform: scale(0.95); }
+    .glass-pill-btn:hover { background: var(--glass-sub-hover); border-color: var(--accent); }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .icon-btn.spinning span {
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 3 Overview Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .summary-card.net-card { grid-column: span 2; }
+    }
+
+    .summary-card {
+      padding: 16px 15px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::after {
+      content: '';
+      position: absolute;
+      width: 88px;
+      height: 88px;
+      right: -24px;
+      top: -24px;
+      border-radius: 50%;
+      filter: blur(26px);
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .summary-card.thu-card::after { background: #10b981; }
+    .summary-card.chi-card::after { background: #f43f5e; }
+    .summary-card.net-card::after { background: #38bdf8; }
+
+    .summary-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.thu { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .dot.chi { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+    .dot.net { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+    .summary-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .summary-value.thu { color: var(--emerald); }
+    .summary-value.chi { color: var(--rose); }
+    .summary-value.net { color: var(--accent); }
+
+    .summary-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* Section Panels */
+    .view-section {
+      display: none;
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .view-section.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    /* Donut Chart */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    @media (max-width: 460px) {
+      .donut-wrap { flex-direction: column; }
+    }
+
+    .donut-canvas-box {
+      position: relative;
+      width: 175px;
+      height: 175px;
+      flex-shrink: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .donut-center-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+    .donut-center-val { font-size: 14.5px; font-weight: 800; color: var(--text-primary); margin-top: 2px; }
+
+    .donut-legend {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 192px;
+      overflow-y: auto;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 4px; flex-shrink: 0; }
+    .legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .legend-right { text-align: right; white-space: nowrap; font-weight: 700; font-size: 12px; }
+    .legend-pct { color: var(--text-muted); font-weight: 600; margin-left: 4px; }
+
+    .bar-canvas-box { position: relative; height: 205px; width: 100%; }
+
+    /* Budgets */
+    .budget-list { display: flex; flex-direction: column; gap: 11px; }
+
+    .budget-item {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-border-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .budget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .budget-name { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 7px; }
+    .budget-pct { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .budget-pct.safe { background: var(--emerald-soft); color: var(--emerald); }
+    .budget-pct.warning { background: var(--amber-soft); color: var(--amber); }
+    .budget-pct.danger { background: var(--rose-soft); color: var(--rose); }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .progress-fill.safe { background: linear-gradient(90deg, #10b981, #34d399); }
+    .progress-fill.warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .progress-fill.danger { background: linear-gradient(90deg, #e11d48, #fb7185); }
+
+    .budget-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 3px 7px;
+      border-radius: 8px;
+    }
+    .link-btn:hover { background: var(--accent-soft); }
+
+    /* Search & Filter */
+    .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 13px; }
+    .search-input-wrap { position: relative; }
+    .search-input-wrap span {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .pills-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+      scrollbar-width: none;
+    }
+    .pills-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--glass-sub);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Transaction Items */
+    .tx-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-border-subtle);
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .tx-item:hover {
+      background: var(--glass-sub-hover);
+      border-color: var(--accent-soft);
+    }
+
+    .tx-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+
+    .tx-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular);
+    }
+
+    .tx-info { min-width: 0; flex: 1; }
+
+    .tx-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .tag-cat {
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tag-cat.unclassified {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tx-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount { font-weight: 800; font-size: 14.5px; white-space: nowrap; }
+    .tx-amount.thu { color: var(--emerald); }
+    .tx-amount.chi { color: var(--rose); }
+    .tx-amount.noibo { color: var(--violet); }
+
+    .tx-actions { display: flex; gap: 5px; }
+
+    .tx-act-btn {
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--glass-surface);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tx-act-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .tx-act-btn.del:hover { background: var(--rose-soft); color: var(--rose); border-color: transparent; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Floating Liquid Glass Bottom Dock */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + var(--safe-bottom));
+      width: min(420px, calc(100% - 28px));
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(30px) saturate(210%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 4px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .nav-btn span.nav-ico { font-size: 17px; }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Floating Action Button (+) */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(88px + var(--safe-bottom));
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.46), inset 0 2px 2px rgba(255, 255, 255, 0.5);
+      display: grid;
+      place-items: center;
+      z-index: 55;
+      transition: transform 0.18s;
+    }
+    .fab:active { transform: scale(0.9); }
+    @media (min-width: 960px) { .fab { right: calc(50% - 460px); } }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+
+    .modal-sheet {
+      width: min(470px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px 18px calc(18px + var(--safe-bottom));
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3), var(--glass-specular);
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px) scale(0.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+    .modal-title { font-size: 16.5px; font-weight: 800; }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--glass-sub);
+      color: var(--text-secondary);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .type-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 14px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    .seg-btn {
+      border: none;
+      padding: 9px 6px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .seg-btn.active-chi { background: var(--rose-soft); color: var(--rose); }
+    .seg-btn.active-thu { background: var(--emerald-soft); color: var(--emerald); }
+    .seg-btn.active-noibo { background: var(--violet-soft); color: var(--violet); }
+
+    .form-group { margin-bottom: 12px; }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-border-subtle);
+      gap: 2px;
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .unit-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+
+    .amount-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .amount-suffix {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    .amount-preview {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .auto-cat-badge {
+      display: none;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .auto-cat-badge.visible { display: inline-flex; align-items: center; gap: 5px; }
+
+    .learn-box {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .learn-box.visible { display: flex; }
+    .learn-box input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .quick-amounts { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .q-chip {
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--glass-sub);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .q-chip:hover { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.38), inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Excel Dropzone */
+    .dropzone {
+      border: 2px dashed var(--accent);
+      border-radius: 18px;
+      padding: 24px 16px;
+      text-align: center;
+      background: var(--accent-soft);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      margin-bottom: 14px;
+    }
+    .dropzone:hover { background: rgba(59, 130, 246, 0.2); }
+    .dropzone-ico { font-size: 32px; margin-bottom: 6px; }
+    .dropzone-title { font-weight: 800; font-size: 14px; color: var(--text-primary); }
+    .dropzone-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+    .stmt-preview {
+      display: none;
+      padding: 13px;
+      border-radius: 14px;
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-border-subtle);
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+    .stmt-preview.visible { display: block; }
+    .stmt-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 600; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 250;
+      max-width: calc(100% - 28px);
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .loader-overlay { text-align: center; padding: 48px 16px; color: var(--text-secondary); font-weight: 600; }
+    .spinner {
+      width: 32px; height: 32px;
+      margin: 0 auto 12px;
+      border: 3px solid var(--glass-border-subtle);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="liquid-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">💎</div>
+        <div>
+          <div class="brand-title">Sổ Thu Chi</div>
+          <div class="brand-sub">Liquid Glass · Tự động MB Bank</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="month-picker">
+          <button class="month-btn" id="prevMonthBtn" title="Tháng trước">‹</button>
+          <span class="month-label" id="monthLabel">--/----</span>
+          <button class="month-btn" id="nextMonthBtn" title="Tháng sau">›</button>
+        </div>
+
+        <button class="glass-pill-btn" id="openImportBtn" title="Nhập sao kê Excel MB Bank">
+          <span>📥</span><span>Sao kê</span>
+        </button>
+
+        <button class="glass-pill-btn icon-btn" id="syncGmailBtn" title="Quét Gmail ngân hàng ngay">
+          <span>↻</span>
+        </button>
+
+        <button class="glass-pill-btn icon-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3 Overview Cards -->
+    <section class="summary-grid">
+      <div class="glass summary-card thu-card">
+        <div class="summary-label"><span class="dot thu"></span>Tổng Thu</div>
+        <div class="summary-value thu" id="valThu">0đ</div>
+        <div class="summary-sub">Tiền vào tháng</div>
+      </div>
+      <div class="glass summary-card chi-card">
+        <div class="summary-label"><span class="dot chi"></span>Tổng Chi</div>
+        <div class="summary-value chi" id="valChi">0đ</div>
+        <div class="summary-sub" id="valTxCount">0 giao dịch</div>
+      </div>
+      <div class="glass summary-card net-card">
+        <div class="summary-label"><span class="dot net"></span>Số dư ròng</div>
+        <div class="summary-value net" id="valNet">0đ</div>
+        <div class="summary-sub" id="valSavingsRate">Tỷ lệ tiết kiệm --%</div>
+      </div>
+    </section>
+
+    <div id="loadingBox" class="loader-overlay">
+      <div class="spinner"></div>
+      <div>Đang tải dữ liệu từ Google Sheets...</div>
+    </div>
+
+    <!-- TAB 1: TỔNG QUAN -->
+    <main id="tab-overview" class="view-section">
+      <div class="charts-grid">
+        <div class="glass panel" style="margin-bottom:0">
+          <div class="panel-header">
+            <div class="panel-title">Tỷ trọng chi tiêu</div>
+            <span class="panel-badge">Theo danh mục</span>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut-canvas-box">
+              <canvas id="donutChart"></canvas>
+              <div class="donut-center">
+                <div class="donut-center-label">Tổng chi</div>
+                <div class="donut-center-val" id="donutCenterVal">0đ</div>
+              </div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+        <div class="glass panel" style="margin-bottom:0">
+          <div class="panel-header">
+            <div class="panel-title">Thu - Chi 6 tháng gần nhất</div>
+            <span class="panel-badge">VNĐ</span>
+          </div>
+          <div class="bar-canvas-box">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass panel">
+        <div class="panel-header">
+          <div class="panel-title">Tiến độ ngân sách nổi bật</div>
+          <button class="link-btn" onclick="switchTab('budgets')">Xem tất cả →</button>
+        </div>
+        <div class="budget-list" id="overviewBudgetList"></div>
+      </div>
+
+      <div class="glass panel">
+        <div class="panel-header">
+          <div class="panel-title">Giao dịch gần đây</div>
+          <button class="link-btn" onclick="switchTab('transactions')">Xem tất cả →</button>
+        </div>
+        <div class="tx-list" id="overviewTxList"></div>
+      </div>
+    </main>
+
+    <!-- TAB 2: GIAO DỊCH -->
+    <main id="tab-transactions" class="view-section">
+      <div class="glass panel">
+        <div class="panel-header">
+          <div class="panel-title">Danh sách giao dịch</div>
+          <span class="panel-badge" id="txFilterCount">0 mục</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-input-wrap">
+            <span>🔍</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Tìm theo nội dung, người nhận, danh mục, số tiền..." />
+          </div>
+          <div class="pills-row" id="categoryPills"></div>
+        </div>
+
+        <div class="tx-list" id="fullTxList"></div>
+      </div>
+    </main>
+
+    <!-- TAB 3: NGÂN SÁCH -->
+    <main id="tab-budgets" class="view-section">
+      <div class="glass panel">
+        <div class="panel-header">
+          <div class="panel-title">Hạn mức ngân sách tháng</div>
+          <span class="panel-badge">Cảnh báo 80% & 100%</span>
+        </div>
+        <div class="budget-list" id="fullBudgetList"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Action Button -->
+  <button class="fab" id="openAddModalBtn" title="Thêm giao dịch nhanh">+</button>
+
+  <!-- Liquid Glass Bottom Dock -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+      <span class="nav-ico">📊</span>
+      <span>Tổng quan</span>
+    </button>
+    <button class="nav-btn" data-tab="transactions" onclick="switchTab('transactions')">
+      <span class="nav-ico">🧾</span>
+      <span>Giao dịch</span>
+    </button>
+    <button class="nav-btn" data-tab="budgets" onclick="switchTab('budgets')">
+      <span class="nav-ico">🎯</span>
+      <span>Ngân sách</span>
+    </button>
+  </nav>
+
+  <!-- Modal 1: Thêm / Sửa Giao Dịch -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="txModalTitle">Thêm giao dịch nhanh</div>
+        <button class="close-btn" onclick="closeTxModal()">✕</button>
+      </div>
+
+      <input type="hidden" id="txIdInput" />
+
+      <div class="type-segment">
+        <button type="button" class="seg-btn active-chi" id="segChi" onclick="setFormType('Chi')">💸 Chi tiêu</button>
+        <button type="button" class="seg-btn" id="segThu" onclick="setFormType('Thu')">💚 Thu nhập</button>
+        <button type="button" class="seg-btn" id="segNoiBo" onclick="setFormType('Chuyển nội bộ')">🔄 Nội bộ</button>
+      </div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label class="form-label" style="margin:0">Số tiền</label>
+          <div class="unit-toggle">
+            <button type="button" class="unit-btn active" id="unitKBtn" onclick="setAmountUnit('k')">Nghìn (,000đ)</button>
+            <button type="button" class="unit-btn" id="unitVndBtn" onclick="setAmountUnit('vnd')">VNĐ</button>
+          </div>
+        </div>
+        <div class="amount-input-box">
+          <input type="number" step="any" id="txAmountInput" class="form-control" style="padding-right:64px" placeholder="Nhập 50 = 50,000đ" inputmode="decimal" />
+          <span class="amount-suffix" id="amountSuffix">,000đ</span>
+        </div>
+        <div class="amount-preview">
+          <span id="amountPreviewText">= 0đ</span>
+        </div>
+        <div class="quick-amounts">
+          <button type="button" class="q-chip" onclick="addQuickAmount(10000)">+10k</button>
+          <button type="button" class="q-chip" onclick="addQuickAmount(20000)">+20k</button>
+          <button type="button" class="q-chip" onclick="addQuickAmount(50000)">+50k</button>
+          <button type="button" class="q-chip" onclick="addQuickAmount(100000)">+100k</button>
+          <button type="button" class="q-chip" onclick="addQuickAmount(500000)">+500k</button>
+          <button type="button" class="q-chip" onclick="addQuickAmount(1000000)">+1tr</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Nội dung (tự nhận diện danh mục: caffee, BHX, xăng...)</label>
+        <input type="text" id="txDescInput" class="form-control" placeholder="VD: tiền caffee, BHX, đổ xăng, gửi tiết kiệm..." />
+        <div class="auto-cat-badge" id="autoCatBadge"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Danh mục</label>
+          <select id="txCategoryInput" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tài khoản / Nguồn</label>
+          <select id="txAccountInput" class="form-control"></select>
+        </div>
+      </div>
+
+      <label class="learn-box" id="learnRecipientBox">
+        <input type="checkbox" id="learnRecipientCheck" checked />
+        <span id="learnRecipientLabel">🧠 Tự nhớ người nhận / STK này cho các lần sau (và tự cập nhật các GD cũ tương tự)</span>
+      </label>
+
+      <div class="form-group">
+        <label class="form-label">Thời gian</label>
+        <input type="datetime-local" id="txTimeInput" class="form-control" />
+      </div>
+
+      <button type="button" class="btn-primary" id="saveTxBtn" onclick="submitTxForm()">Lưu giao dịch</button>
+    </div>
+  </div>
+
+  <!-- Modal 2: Sửa Hạn Mức Ngân Sách -->
+  <div class="modal-backdrop" id="budgetModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Cập nhật hạn mức tháng</div>
+        <button class="close-btn" onclick="closeBudgetModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Danh mục</label>
+        <input type="text" id="budgetCatInput" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Hạn mức mới (Nghìn đồng — VD: 4000 = 4,000,000đ)</label>
+        <div class="amount-input-box">
+          <input type="number" step="any" id="budgetLimitInput" class="form-control" style="padding-right:64px" inputmode="decimal" />
+          <span class="amount-suffix">,000đ</span>
+        </div>
+        <div class="amount-preview"><span id="budgetPreviewText">= 0đ</span></div>
+      </div>
+      <button type="button" class="btn-primary" id="saveBudgetBtn" onclick="submitBudgetForm()">Lưu hạn mức</button>
+    </div>
+  </div>
+
+  <!-- Modal 3: Nhập Sao Kê Excel MB Bank -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">📥 Nhập sao kê Excel MB Bank</div>
+        <button class="close-btn" onclick="closeImportModal()">✕</button>
+      </div>
+
+      <div class="dropzone" onclick="document.getElementById('statementFileInput').click()">
+        <div class="dropzone-ico">📊</div>
+        <div class="dropzone-title">Chọn file sao kê Excel từ App MB Bank</div>
+        <div class="dropzone-sub">Hỗ trợ .xlsx / .xls / .csv · Tự chống trùng 100% với Gmail & tự kéo đủ Tiền vào!</div>
+      </div>
+      <input type="file" id="statementFileInput" accept=".xlsx,.xls,.csv" style="display:none" />
+
+      <div class="stmt-preview" id="stmtPreviewBox">
+        <div class="stmt-row"><span>📄 Tên file:</span><span id="stmtFileName">-</span></div>
+        <div class="stmt-row"><span>💚 Khoản Thu tìm thấy:</span><span id="stmtCreditInfo" style="color:var(--emerald)">0</span></div>
+        <div class="stmt-row"><span>💸 Khoản Chi tìm thấy:</span><span id="stmtDebitInfo" style="color:var(--rose)">0</span></div>
+        <div style="font-size:11.5px;color:var(--text-secondary);margin-top:6px">
+          ✨ Hệ thống sẽ tự bỏ qua giao dịch đã có từ Gmail, tự bổ sung Tiền vào & phí thẻ còn thiếu, đồng thời tự áp dụng toàn bộ quy tắc đã học!
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="confirmImportBtn" disabled onclick="submitStatementImport()">
+        Chọn file sao kê trước
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal 4: Khóa bảo mật khi mở từ GitHub Pages công khai -->
+  <div class="modal-backdrop" id="lockModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">🔐 Mở khóa Sổ Thu Chi</div>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px">
+        Nhập mã khóa <b>DASHBOARD_KEY</b> (lưu ở tab <code>Cai_Dat</code>) để truy cập dữ liệu cá nhân của bạn trên thiết bị này.
+      </p>
+      <div class="form-group">
+        <input type="password" id="lockKeyInput" class="form-control" placeholder="Nhập mã khóa..." />
+      </div>
+      <button type="button" class="btn-primary" onclick="submitUnlockKey()">Mở khóa</button>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+     * THEME (LIGHT / DARK LIQUID GLASS) & TELEGRAM WEBAPP SDK
+     * ======================================================================== */
+    var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+    }
+
+    function applyTheme(theme) {
+      var t = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('SO_THU_CHI_THEME', t);
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+      var bgHex = t === 'dark' ? '#050814' : '#eaf2ff';
+      var metaEl = document.getElementById('metaThemeColor');
+      if (metaEl) metaEl.setAttribute('content', bgHex);
+      if (tg) {
+        try {
+          if (tg.setHeaderColor) tg.setHeaderColor(bgHex);
+          if (tg.setBackgroundColor) tg.setBackgroundColor(bgHex);
+        } catch (e) {}
+      }
+      if (state && state.data) {
+        renderDonutChart();
+        renderBarChart();
+      }
+    }
+
+    function toggleTheme() {
+      haptic('light');
+      var cur = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+
+    function haptic(style) {
+      try {
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style || 'light');
+      } catch (e) {}
+    }
+
+    /* ========================================================================
+     * BACKEND TRANSPORT (Apps Script native google.script.run + PWA fetch)
+     * ======================================================================== */
+    var IS_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && google.script.run);
+    var EXTERNAL_API_URL = window.SO_THU_CHI_API_URL || localStorage.getItem('SO_THU_CHI_API_URL') || 'https://script.google.com/macros/s/AKfycbwYuvpZnHQkxKnj5QAvn1xTsW5P5PWlcOH-7ThRHRwLZ4KWz3qZLFzLVbJjjlLek4Oh3Q/exec';
+
+    // Đọc mã bảo mật từ URL hash (#key=...) hoặc query (?key=...) rồi lưu vào máy & ẩn khỏi thanh địa chỉ
+    (function captureKeyFromUrl() {
+      try {
+        var mHash = String(location.hash || '').match(/key=([^&]+)/);
+        var mSearch = String(location.search || '').match(/key=([^&]+)/);
+        var found = mHash ? decodeURIComponent(mHash[1]) : (mSearch ? decodeURIComponent(mSearch[1]) : '');
+        if (found) {
+          localStorage.setItem('SO_THU_CHI_KEY', found);
+          if (history.replaceState) {
+            history.replaceState(null, '', location.pathname);
+          }
+        }
+      } catch (e) {}
+    })();
+
+    function getDashboardKey() {
+      return localStorage.getItem('SO_THU_CHI_KEY') || '';
+    }
+
+    function openLockModal() {
+      document.getElementById('loadingBox').style.display = 'none';
+      document.getElementById('lockModal').classList.add('open');
+      setTimeout(function() { document.getElementById('lockKeyInput').focus(); }, 150);
+    }
+
+    function submitUnlockKey() {
+      var val = String(document.getElementById('lockKeyInput').value || '').trim();
+      if (!val) { showToast('Vui lòng nhập mã khóa'); return; }
+      localStorage.setItem('SO_THU_CHI_KEY', val);
+      document.getElementById('lockModal').classList.remove('open');
+      loadDashboard();
+    }
+
+    function callBackend(action, payload) {
+      return new Promise(function(resolve, reject) {
+        if (IS_APPS_SCRIPT) {
+          var runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject);
+
+          if (action === 'dashboard') runner.apiGetDashboardData(payload.month);
+          else if (action === 'addTransaction') runner.apiAddTransaction(payload.transaction);
+          else if (action === 'updateTransaction') runner.apiUpdateTransaction(payload.transaction);
+          else if (action === 'deleteTransaction') runner.apiDeleteTransaction(payload.id);
+          else if (action === 'saveBudget') runner.apiSaveBudget(payload.category, payload.limit);
+          else if (action === 'syncGmail') runner.apiSyncGmailNow();
+          else if (action === 'importStatementBatch') runner.apiImportStatementBatch(payload.transactions);
+          else reject(new Error('Unknown action: ' + action));
+          return;
+        }
+
+        if (!EXTERNAL_API_URL) {
+          var entered = prompt('Nhập URL Web App Google Apps Script để kết nối PWA:');
+          if (entered && entered.indexOf('https://') === 0) {
+            EXTERNAL_API_URL = entered.trim();
+            localStorage.setItem('SO_THU_CHI_API_URL', EXTERNAL_API_URL);
+          } else {
+            reject(new Error('Chưa cấu hình URL API Apps Script'));
+            return;
+          }
+        }
+
+        var key = getDashboardKey();
+        if (!key) {
+          openLockModal();
+          reject(new Error('Vui lòng nhập mã khóa truy cập'));
+          return;
+        }
+
+        if (action === 'dashboard') {
+          fetch(EXTERNAL_API_URL + '?action=dashboard&month=' + encodeURIComponent(payload.month || '') + '&key=' + encodeURIComponent(key))
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+              if (res.authRequired) {
+                localStorage.removeItem('SO_THU_CHI_KEY');
+                openLockModal();
+                reject(new Error('Mã khóa không đúng'));
+              } else if (res.ok) {
+                resolve(res.data);
+              } else {
+                reject(new Error(res.error || 'Lỗi API'));
+              }
+            })
+            .catch(reject);
+        } else {
+          var body = Object.assign({ action: action, key: key }, payload || {});
+          fetch(EXTERNAL_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(body)
+          })
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+              if (res.authRequired) {
+                localStorage.removeItem('SO_THU_CHI_KEY');
+                openLockModal();
+                reject(new Error('Mã khóa không đúng'));
+              } else if (res.ok) {
+                resolve(res.transaction || res.stats || res.data || res);
+              } else {
+                reject(new Error(res.error || 'Lỗi API'));
+              }
+            })
+            .catch(reject);
+        }
+      });
+    }
+
+    /* ========================================================================
+     * STATE & HELPERS
+     * ======================================================================== */
+    var nowDate = new Date();
+    var state = {
+      selectedMonth: nowDate.getFullYear() + '-' + String(nowDate.getMonth() + 1).padStart(2, '0'),
+      activeTab: 'overview',
+      selectedCategoryFilter: 'ALL',
+      searchQuery: '',
+      formType: 'Chi',
+      amountUnit: 'k', // Mặc định đơn vị nghìn đồng (,000đ)
+      manualCatOverride: false,
+      parsedStatementTxs: [],
+      data: null,
+      donutChart: null,
+      barChart: null
+    };
+
+    var CHART_COLORS = [
+      '#0ea5e9', '#6366f1', '#f43f5e', '#10b981', '#f59e0b',
+      '#a855f7', '#ec4899', '#14b8a6', '#fb923c', '#64748b'
+    ];
+
+    var CAT_ICONS = {
+      'Ăn uống': '🍜',
+      'Mua sắm': '🛍️',
+      'Di chuyển': '🛵',
+      'Hóa đơn & Tiện ích': '⚡',
+      'Nhà cửa': '🏠',
+      'Tiết kiệm': '🐷',
+      'Giải trí': '🎬',
+      'Sức khỏe': '💊',
+      'Giáo dục': '📚',
+      'Quà tặng & Hiếu hỉ': '🎁',
+      'Lương': '💰',
+      'Thưởng': '🏆',
+      'Đầu tư & Lãi': '📈',
+      'Thu nhập phụ': '💵',
+      'Hoàn tiền': '♻️',
+      'Chuyển nội bộ': '🔄',
+      'Chưa phân loại': '❓',
+      'Khác': '📦'
+    };
+
+    function normalizeVN(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function formatVND(num) {
+      var n = Math.round(Number(num) || 0);
+      var sign = n < 0 ? '-' : '';
+      return sign + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + 'đ';
+    }
+
+    function formatShortVND(num) {
+      var abs = Math.abs(Number(num) || 0);
+      if (abs >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'tr';
+      if (abs >= 1000) return Math.round(num / 1000) + 'k';
+      return String(num);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { el.classList.remove('show'); }, 3200);
+    }
+
+    function formatMonthLabel(monthKey) {
+      var p = monthKey.split('-');
+      return 'T' + parseInt(p[1], 10) + '/' + p[0];
+    }
+
+    function shiftMonth(delta) {
+      haptic('light');
+      var p = state.selectedMonth.split('-');
+      var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + delta, 1);
+      state.selectedMonth = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      loadDashboard();
+    }
+
+    function switchTab(tabName) {
+      haptic('light');
+      state.activeTab = tabName;
+      document.querySelectorAll('.view-section').forEach(function(el) { el.classList.remove('active'); });
+      var activeEl = document.getElementById('tab-' + tabName);
+      if (activeEl) activeEl.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ========================================================================
+     * LIVE AUTO-CATEGORIZATION WHEN TYPING DESCRIPTION (caffee, BHX...)
+     * ======================================================================== */
+    function matchClientAutoRule(desc, txType) {
+      var normDesc = normalizeVN(desc);
+      var rules = (state.data && state.data.rules) || [];
+      if (!normDesc || !rules.length) return null;
+
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        var kw = r.normalizedKeyword || normalizeVN(r.keyword);
+        if (!kw) continue;
+        if (txType && r.type && r.type !== 'Chuyển nội bộ' && r.type !== txType) continue;
+
+        var matched = false;
+        if (kw.length <= 4) {
+          var esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          matched = new RegExp('(?:^|[^a-z0-9])' + esc + '(?:[^a-z0-9]|$)', 'i').test(normDesc);
+        } else {
+          matched = normDesc.indexOf(kw) !== -1;
+        }
+        if (matched) return r;
+      }
+      return null;
+    }
+
+    function onDescInputChange() {
+      var desc = document.getElementById('txDescInput').value;
+      var badge = document.getElementById('autoCatBadge');
+      var matched = matchClientAutoRule(desc, state.formType);
+
+      if (matched && !state.manualCatOverride) {
+        var catEl = document.getElementById('txCategoryInput');
+        if (Array.from(catEl.options).some(function(o) { return o.value === matched.category; })) {
+          catEl.value = matched.category;
+        }
+        badge.textContent = '✨ Tự phân loại: ' + matched.category + ' (khớp "' + matched.keyword + '")';
+        badge.classList.add('visible');
+      } else {
+        badge.classList.remove('visible');
+      }
+    }
+
+    /* ========================================================================
+     * DATA LOADING & RENDERING
+     * ======================================================================== */
+    function loadDashboard() {
+      document.getElementById('monthLabel').textContent = formatMonthLabel(state.selectedMonth);
+      document.getElementById('loadingBox').style.display = state.data ? 'none' : 'block';
+
+      callBackend('dashboard', { month: state.selectedMonth })
+        .then(function(data) {
+          state.data = data;
+          document.getElementById('loadingBox').style.display = 'none';
+          renderAll();
+          switchTab(state.activeTab);
+        })
+        .catch(function(err) {
+          document.getElementById('loadingBox').innerHTML =
+            '<div style="color:var(--rose)">⚠️ Lỗi tải dữ liệu: ' + escapeHtml(err.message || err) + '</div>';
+          showToast('Không tải được dữ liệu: ' + (err.message || err));
+        });
+    }
+
+    function renderAll() {
+      if (!state.data) return;
+      renderSummary();
+      renderDonutChart();
+      renderBarChart();
+      renderBudgets();
+      renderCategoryPills();
+      renderTransactions();
+    }
+
+    function renderSummary() {
+      var s = state.data.summary;
+      document.getElementById('valThu').textContent = formatVND(s.tongThu);
+      document.getElementById('valChi').textContent = formatVND(s.tongChi);
+      document.getElementById('valNet').textContent = (s.soDuRong >= 0 ? '+' : '') + formatVND(s.soDuRong);
+      document.getElementById('valNet').style.color = s.soDuRong >= 0 ? 'var(--accent)' : 'var(--rose)';
+      document.getElementById('valTxCount').textContent = s.soGiaoDich + ' giao dịch';
+
+      var rate = s.tongThu > 0 ? Math.round(((s.tongThu - s.tongChi) / s.tongThu) * 100) : 0;
+      document.getElementById('valSavingsRate').textContent =
+        s.tongThu > 0 ? ('Tỷ lệ giữ lại: ' + rate + '%') : 'Chưa có thu nhập tháng này';
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function renderDonutChart() {
+      var items = state.data.donutData || [];
+      document.getElementById('donutCenterVal').textContent = formatShortVND(state.data.summary.tongChi);
+
+      var ctx = document.getElementById('donutChart').getContext('2d');
+      if (state.donutChart) state.donutChart.destroy();
+
+      var labels = items.length ? items.map(function(i) { return i.category; }) : ['Chưa có chi tiêu'];
+      var values = items.length ? items.map(function(i) { return i.amount; }) : [1];
+      var colors = items.length
+        ? items.map(function(_, idx) { return CHART_COLORS[idx % CHART_COLORS.length]; })
+        : ['rgba(148,163,184,0.25)'];
+
+      state.donutChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderColor: getCssVar('--chart-border') || '#fff',
+            borderWidth: 2,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: items.length > 0,
+              callbacks: { label: function(c) { return ' ' + c.label + ': ' + formatVND(c.raw); } }
+            }
+          }
+        }
+      });
+
+      var legendEl = document.getElementById('donutLegend');
+      if (!items.length) {
+        legendEl.innerHTML = '<div class="empty-state" style="padding:12px">Chưa có khoản chi trong tháng này.</div>';
+        return;
+      }
+
+      legendEl.innerHTML = items.map(function(item, idx) {
+        var color = CHART_COLORS[idx % CHART_COLORS.length];
+        return '<div class="legend-item">' +
+          '<div class="legend-left">' +
+            '<span class="legend-swatch" style="background:' + color + '"></span>' +
+            '<span class="legend-name">' + escapeHtml(item.category) + '</span>' +
+          '</div>' +
+          '<div class="legend-right">' +
+            formatShortVND(item.amount) +
+            '<span class="legend-pct">' + item.percent + '%</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderBarChart() {
+      var trend = state.data.sixMonthTrend || [];
+      var ctx = document.getElementById('barChart').getContext('2d');
+      if (state.barChart) state.barChart.destroy();
+
+      var tickColor = getCssVar('--chart-tick') || '#64748b';
+      var gridColor = getCssVar('--chart-grid') || 'rgba(100,116,139,0.12)';
+
+      state.barChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: trend.map(function(t) { return t.label; }),
+          datasets: [
+            {
+              label: 'Thu',
+              data: trend.map(function(t) { return t.thu; }),
+              backgroundColor: 'rgba(16, 185, 129, 0.85)',
+              borderRadius: 7,
+              maxBarThickness: 18
+            },
+            {
+              label: 'Chi',
+              data: trend.map(function(t) { return t.chi; }),
+              backgroundColor: 'rgba(244, 63, 94, 0.82)',
+              borderRadius: 7,
+              maxBarThickness: 18
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { color: tickColor, boxWidth: 10, boxHeight: 10, font: { size: 11, weight: '600' } }
+            },
+            tooltip: {
+              callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + formatVND(c.raw); } }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11, weight: '600' } } },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: tickColor,
+                font: { size: 10.5 },
+                callback: function(v) { return formatShortVND(v); }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function buildBudgetCardHtml(b) {
+      var clampedPct = Math.min(100, b.percent);
+      var ico = CAT_ICONS[b.category] || '🎯';
+      var remText = b.remaining >= 0
+        ? ('Còn ' + formatVND(b.remaining))
+        : ('Vượt ' + formatVND(Math.abs(b.remaining)));
+
+      return '<div class="budget-item">' +
+        '<div class="budget-top">' +
+          '<div class="budget-name"><span>' + ico + '</span>' + escapeHtml(b.category) + '</div>' +
+          '<span class="budget-pct ' + b.status + '">' + b.percent + '%</span>' +
+        '</div>' +
+        '<div class="progress-track">' +
+          '<div class="progress-fill ' + b.status + '" style="width:' + clampedPct + '%"></div>' +
+        '</div>' +
+        '<div class="budget-foot">' +
+          '<span>' + formatVND(b.spent) + ' / ' + formatVND(b.limit) + ' · ' + remText + '</span>' +
+          '<button class="link-btn" onclick="openBudgetModal(\'' + escapeHtml(b.category).replace(/'/g, "\\'") + '\',' + b.limit + ')">Sửa</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderBudgets() {
+      var list = state.data.budgets || [];
+      var emptyHtml = '<div class="empty-state">Chưa cấu hình hạn mức trong tab Ngan_Sach.</div>';
+      document.getElementById('overviewBudgetList').innerHTML = list.length
+        ? list.slice(0, 4).map(buildBudgetCardHtml).join('')
+        : emptyHtml;
+      document.getElementById('fullBudgetList').innerHTML = list.length
+        ? list.map(buildBudgetCardHtml).join('')
+        : emptyHtml;
+    }
+
+    function renderCategoryPills() {
+      var txs = state.data.transactions || [];
+      var catsMap = {};
+      txs.forEach(function(t) { catsMap[t.danhMuc] = true; });
+      var cats = ['ALL', 'Chưa phân loại'].concat(
+        Object.keys(catsMap).filter(function(c) { return c !== 'Chưa phân loại'; }).sort()
+      );
+
+      document.getElementById('categoryPills').innerHTML = cats.map(function(c) {
+        var label = c === 'ALL' ? 'Tất cả' : c;
+        var active = state.selectedCategoryFilter === c ? ' active' : '';
+        return '<button class="pill' + active + '" onclick="setCategoryFilter(\'' +
+          escapeHtml(c).replace(/'/g, "\\'") + '\')">' + escapeHtml(label) + '</button>';
+      }).join('');
+    }
+
+    function setCategoryFilter(cat) {
+      haptic('light');
+      state.selectedCategoryFilter = cat;
+      renderCategoryPills();
+      renderTransactions();
+    }
+
+    function buildTxItemHtml(tx) {
+      var ico = CAT_ICONS[tx.danhMuc] || '💳';
+      var amtClass = tx.loai === 'Thu' ? 'thu' : (tx.loai === 'Chuyển nội bộ' ? 'noibo' : 'chi');
+      var sign = tx.loai === 'Thu' ? '+' : (tx.loai === 'Chuyển nội bộ' ? '⇄ ' : '-');
+      var catClass = tx.danhMuc === 'Chưa phân loại' ? 'tag-cat unclassified' : 'tag-cat';
+      var shortTime = tx.thoiGian ? tx.thoiGian.slice(5, 16).replace('-', '/') : '';
+
+      return '<div class="tx-item">' +
+        '<div class="tx-left">' +
+          '<div class="tx-avatar">' + ico + '</div>' +
+          '<div class="tx-info">' +
+            '<div class="tx-title" title="' + escapeHtml(tx.noiDung) + '">' + escapeHtml(tx.noiDung || tx.danhMuc) + '</div>' +
+            '<div class="tx-meta">' +
+              '<span class="' + catClass + '">' + escapeHtml(tx.danhMuc) + '</span>' +
+              '<span>' + escapeHtml(tx.taiKhoan) + '</span>' +
+              '<span>· ' + escapeHtml(shortTime) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tx-right">' +
+          '<div class="tx-amount ' + amtClass + '">' + sign + formatVND(tx.soTien) + '</div>' +
+          '<div class="tx-actions">' +
+            '<button class="tx-act-btn" onclick="openEditTxModal(\'' + escapeHtml(tx.id) + '\')">Sửa</button>' +
+            '<button class="tx-act-btn del" onclick="confirmDeleteTx(\'' + escapeHtml(tx.id) + '\')">Xóa</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderTransactions() {
+      var all = state.data.transactions || [];
+      var q = state.searchQuery.trim().toLowerCase();
+      var filtered = all.filter(function(tx) {
+        if (state.selectedCategoryFilter !== 'ALL' && tx.danhMuc !== state.selectedCategoryFilter) {
+          return false;
+        }
+        if (q) {
+          var hay = (tx.noiDung + ' ' + tx.danhMuc + ' ' + tx.taiKhoan + ' ' + tx.soTien + ' ' + tx.loai).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        }
+        return true;
+      });
+
+      document.getElementById('txFilterCount').textContent = filtered.length + ' mục';
+      document.getElementById('overviewTxList').innerHTML = all.length
+        ? all.slice(0, 6).map(buildTxItemHtml).join('')
+        : '<div class="empty-state">Chưa có giao dịch nào trong tháng này. Bấm nút + để thêm nhanh!</div>';
+      document.getElementById('fullTxList').innerHTML = filtered.length
+        ? filtered.map(buildTxItemHtml).join('')
+        : '<div class="empty-state">Không tìm thấy giao dịch phù hợp bộ lọc.</div>';
+    }
+
+    /* ========================================================================
+     * ADD / EDIT TRANSACTION MODAL (Đơn vị Nghìn + Tự phân loại + Tự học STK)
+     * ======================================================================== */
+    function getActualAmountVND() {
+      var raw = parseFloat(document.getElementById('txAmountInput').value);
+      if (isNaN(raw) || raw <= 0) return 0;
+      return state.amountUnit === 'k' ? Math.round(raw * 1000) : Math.round(raw);
+    }
+
+    function updateAmountPreview() {
+      var vnd = getActualAmountVND();
+      document.getElementById('amountPreviewText').textContent = '= ' + formatVND(vnd);
+    }
+
+    function setAmountUnit(unit, keepValueConverted) {
+      var prevVnd = getActualAmountVND();
+      state.amountUnit = unit === 'vnd' ? 'vnd' : 'k';
+      document.getElementById('unitKBtn').classList.toggle('active', state.amountUnit === 'k');
+      document.getElementById('unitVndBtn').classList.toggle('active', state.amountUnit === 'vnd');
+      document.getElementById('amountSuffix').textContent = state.amountUnit === 'k' ? ',000đ' : 'đ';
+      document.getElementById('txAmountInput').placeholder = state.amountUnit === 'k' ? 'Nhập 50 = 50,000đ' : 'VD: 50000';
+
+      if (keepValueConverted !== false && prevVnd > 0) {
+        document.getElementById('txAmountInput').value = state.amountUnit === 'k'
+          ? (prevVnd / 1000)
+          : prevVnd;
+      }
+      updateAmountPreview();
+    }
+
+    function addQuickAmount(vndDelta) {
+      haptic('light');
+      var curVnd = getActualAmountVND();
+      var nextVnd = curVnd + vndDelta;
+      document.getElementById('txAmountInput').value = state.amountUnit === 'k'
+        ? (nextVnd / 1000)
+        : nextVnd;
+      updateAmountPreview();
+    }
+
+    function populateFormSelects(selectedCategory, selectedAccount) {
+      var catsObj = (state.data && state.data.categories) || {
+        CHI: ['Ăn uống', 'Mua sắm', 'Di chuyển', 'Hóa đơn & Tiện ích', 'Nhà cửa', 'Tiết kiệm', 'Giải trí', 'Sức khỏe', 'Giáo dục', 'Khác'],
+        THU: ['Lương', 'Thưởng', 'Đầu tư & Lãi', 'Thu nhập phụ', 'Hoàn tiền', 'Khác'],
+        NOI_BO: ['Chuyển nội bộ']
+      };
+      var list = state.formType === 'Thu' ? catsObj.THU : (state.formType === 'Chuyển nội bộ' ? catsObj.NOI_BO : catsObj.CHI);
+      var catEl = document.getElementById('txCategoryInput');
+      catEl.innerHTML = list.map(function(c) {
+        return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+      }).join('');
+      if (selectedCategory && list.indexOf(selectedCategory) !== -1) {
+        catEl.value = selectedCategory;
+      }
+
+      var accounts = (state.data && state.data.accounts) || ['Tiền mặt', 'MB Bank'];
+      if (accounts.indexOf('Tiền mặt') === -1) accounts = ['Tiền mặt'].concat(accounts);
+      var accEl = document.getElementById('txAccountInput');
+      accEl.innerHTML = accounts.map(function(a) {
+        return '<option value="' + escapeHtml(a) + '">' + escapeHtml(a) + '</option>';
+      }).join('');
+      accEl.value = selectedAccount || 'Tiền mặt';
+    }
+
+    function setFormType(type) {
+      haptic('light');
+      state.formType = type;
+      document.getElementById('segChi').className = 'seg-btn' + (type === 'Chi' ? ' active-chi' : '');
+      document.getElementById('segThu').className = 'seg-btn' + (type === 'Thu' ? ' active-thu' : '');
+      document.getElementById('segNoiBo').className = 'seg-btn' + (type === 'Chuyển nội bộ' ? ' active-noibo' : '');
+      populateFormSelects(null, document.getElementById('txAccountInput').value);
+      onDescInputChange();
+    }
+
+    function toDatetimeLocalValue(vnTimeStr) {
+      if (vnTimeStr && vnTimeStr.length >= 16) return vnTimeStr.slice(0, 16).replace(' ', 'T');
+      var d = new Date();
+      var pad = function(n) { return String(n).padStart(2, '0'); };
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function openAddTxModal() {
+      haptic('medium');
+      state.manualCatOverride = false;
+      document.getElementById('txModalTitle').textContent = 'Thêm giao dịch nhanh';
+      document.getElementById('txIdInput').value = '';
+      document.getElementById('txAmountInput').value = '';
+      document.getElementById('txDescInput').value = '';
+      document.getElementById('txTimeInput').value = toDatetimeLocalValue();
+      document.getElementById('autoCatBadge').classList.remove('visible');
+      document.getElementById('learnRecipientBox').classList.remove('visible');
+      setAmountUnit('k', false);
+      setFormType('Chi');
+      populateFormSelects('Ăn uống', 'Tiền mặt');
+      updateAmountPreview();
+      document.getElementById('txModal').classList.add('open');
+      setTimeout(function() { document.getElementById('txAmountInput').focus(); }, 180);
+    }
+
+    function openEditTxModal(txId) {
+      haptic('light');
+      var tx = (state.data.transactions || []).find(function(t) { return t.id === txId; });
+      if (!tx) return;
+      state.manualCatOverride = true;
+      document.getElementById('txModalTitle').textContent = 'Phân loại / Sửa giao dịch';
+      document.getElementById('txIdInput').value = tx.id;
+      document.getElementById('txDescInput').value = tx.noiDung;
+      document.getElementById('txTimeInput').value = toDatetimeLocalValue(tx.thoiGian);
+      document.getElementById('autoCatBadge').classList.remove('visible');
+
+      // Nếu số tiền tròn nghìn (VD: 50,000) mở chế độ nghìn đồng (50); lẻ đồng (196,222) mở VNĐ
+      if (tx.soTien % 1000 === 0) {
+        setAmountUnit('k', false);
+        document.getElementById('txAmountInput').value = tx.soTien / 1000;
+      } else {
+        setAmountUnit('vnd', false);
+        document.getElementById('txAmountInput').value = tx.soTien;
+      }
+      updateAmountPreview();
+
+      setFormType(tx.loai);
+      populateFormSelects(tx.danhMuc, tx.taiKhoan);
+
+      // Hiện hộp "Tự nhớ người nhận / STK" nếu giao dịch có người thụ hưởng hoặc điểm quẹt thẻ
+      var learnBox = document.getElementById('learnRecipientBox');
+      var hasRecipient = tx.noiDung && (tx.noiDung.indexOf('|') !== -1 || /thanh to[aá]n t[aạ]i/i.test(tx.noiDung));
+      if (hasRecipient && normalizeVN(tx.noiDung.split('|')[0]).indexOf('nguyen xuan y') === -1) {
+        var previewName = tx.noiDung.indexOf('|') !== -1 ? tx.noiDung.split('|')[0].trim() : tx.noiDung;
+        document.getElementById('learnRecipientLabel').textContent =
+          '🧠 Tự nhớ "' + previewName.slice(0, 38) + '" cho các lần sau (+ tự đồng bộ các GD cũ tương tự)';
+        document.getElementById('learnRecipientCheck').checked = true;
+        learnBox.classList.add('visible');
+      } else {
+        learnBox.classList.remove('visible');
+      }
+
+      document.getElementById('txModal').classList.add('open');
+    }
+
+    function closeTxModal() {
+      document.getElementById('txModal').classList.remove('open');
+    }
+
+    function submitTxForm() {
+      var id = document.getElementById('txIdInput').value;
+      var amount = getActualAmountVND();
+      var cat = document.getElementById('txCategoryInput').value;
+      var acc = document.getElementById('txAccountInput').value;
+      var desc = document.getElementById('txDescInput').value.trim();
+      var timeVal = document.getElementById('txTimeInput').value;
+      var learnRecipient = document.getElementById('learnRecipientCheck').checked;
+
+      if (!amount || amount <= 0) {
+        showToast('Vui lòng nhập số tiền hợp lệ');
+        return;
+      }
+
+      var btn = document.getElementById('saveTxBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+
+      var txObj = {
+        id: id || undefined,
+        loai: state.formType,
+        soTien: amount,
+        danhMuc: cat,
+        taiKhoan: acc,
+        noiDung: desc || cat,
+        thoiGian: timeVal ? (timeVal.replace('T', ' ') + ':00') : '',
+        learnRecipient: learnRecipient
+      };
+
+      var action = id ? 'updateTransaction' : 'addTransaction';
+      callBackend(action, { transaction: txObj })
+        .then(function(res) {
+          haptic('medium');
+          closeTxModal();
+          if (id && res && res.learnedKeys && res.learnedKeys.length) {
+            var extra = res.retroUpdated > 0 ? (' + đồng bộ ' + res.retroUpdated + ' GD cũ!') : '';
+            showToast('🧠 Đã lưu & tự nhớ "' + res.learnedKeys[0] + '"' + extra);
+          } else {
+            showToast(id ? '✅ Đã cập nhật giao dịch!' : '✅ Đã thêm giao dịch ' + formatVND(amount) + '!');
+          }
+          loadDashboard();
+        })
+        .catch(function(err) {
+          showToast('❌ Lỗi: ' + (err.message || err));
+        })
+        .finally(function() {
+          btn.disabled = false;
+          btn.textContent = 'Lưu giao dịch';
+        });
+    }
+
+    function confirmDeleteTx(txId) {
+      haptic('medium');
+      if (!confirm('Xóa giao dịch này khỏi Sổ Thu Chi?')) return;
+      callBackend('deleteTransaction', { id: txId })
+        .then(function() {
+          showToast('🗑️ Đã xóa giao dịch');
+          loadDashboard();
+        })
+        .catch(function(err) { showToast('❌ Không xóa được: ' + (err.message || err)); });
+    }
+
+    /* ========================================================================
+     * BUDGET MODAL (Đơn vị nghìn đồng)
+     * ======================================================================== */
+    function openBudgetModal(category, currentLimit) {
+      haptic('light');
+      document.getElementById('budgetCatInput').value = category;
+      document.getElementById('budgetLimitInput').value = Math.round(currentLimit / 1000);
+      document.getElementById('budgetPreviewText').textContent = '= ' + formatVND(currentLimit);
+      document.getElementById('budgetModal').classList.add('open');
+    }
+
+    function closeBudgetModal() {
+      document.getElementById('budgetModal').classList.remove('open');
+    }
+
+    function submitBudgetForm() {
+      var cat = document.getElementById('budgetCatInput').value;
+      var kVal = parseFloat(document.getElementById('budgetLimitInput').value);
+      if (isNaN(kVal) || kVal < 0) {
+        showToast('Hạn mức không hợp lệ');
+        return;
+      }
+      var limitVnd = Math.round(kVal * 1000);
+      var btn = document.getElementById('saveBudgetBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+
+      callBackend('saveBudget', { category: cat, limit: limitVnd })
+        .then(function() {
+          closeBudgetModal();
+          showToast('✅ Đã cập nhật hạn mức ' + cat + ': ' + formatVND(limitVnd));
+          loadDashboard();
+        })
+        .catch(function(err) { showToast('❌ Lỗi: ' + (err.message || err)); })
+        .finally(function() {
+          btn.disabled = false;
+          btn.textContent = 'Lưu hạn mức';
+        });
+    }
+
+    /* ========================================================================
+     * MB BANK EXCEL STATEMENT IMPORTER (SheetJS client-side -> deduped backend)
+     * ======================================================================== */
+    function openImportModal() {
+      haptic('light');
+      state.parsedStatementTxs = [];
+      document.getElementById('statementFileInput').value = '';
+      document.getElementById('stmtPreviewBox').classList.remove('visible');
+      var btn = document.getElementById('confirmImportBtn');
+      btn.disabled = true;
+      btn.textContent = 'Chọn file sao kê trước';
+      document.getElementById('importModal').classList.add('open');
+    }
+
+    function closeImportModal() {
+      document.getElementById('importModal').classList.remove('open');
+    }
+
+    function parseExcelNumber(val) {
+      if (typeof val === 'number') return Math.round(val);
+      var s = String(val || '').replace(/[^\d.,-]/g, '').trim();
+      if (!s) return 0;
+      if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return Math.round(parseFloat(s.replace(/,/g, '')));
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) return Math.round(parseFloat(s.replace(/\./g, '').replace(',', '.')));
+      return Math.round(parseFloat(s.replace(/,/g, '')) || 0);
+    }
+
+    function parseMbStatementDate(val) {
+      if (typeof val === 'number' && val > 20000) {
+        // Excel serial date
+        var d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        var pad = function(n) { return String(n).padStart(2, '0'); };
+        return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + ' ' +
+          pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds());
+      }
+      var str = String(val || '').trim();
+      var m = str.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) {
+        return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') + ' ' +
+          (m[4] || '00').padStart(2, '0') + ':' + (m[5] || '00') + ':' + (m[6] || '00');
+      }
+      return '';
+    }
+
+    function handleStatementFileSelected(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('❌ Chưa tải được thư viện đọc Excel (SheetJS)');
+        return;
+      }
+
+      var reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          var wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+          var sheet = wb.Sheets[wb.SheetNames[0]];
+          var rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+          // Tìm số tài khoản trong phần đầu sao kê MB Bank
+          var stmtAccount = '';
+          for (var h = 0; h < Math.min(20, rows.length); h++) {
+            var joined = rows[h].join(' ');
+            var mAcc = joined.match(/(?:Account\s*No|Tài\s*khoản)[^0-9]*(\d{6,16})/i);
+            if (mAcc) { stmtAccount = mAcc[1]; break; }
+          }
+
+          // Tìm dòng tiêu đề bảng ("Ngày giao dịch" / "Phát sinh nợ" / "Phát sinh có")
+          var headerIdx = -1;
+          var colMap = { date: 0, ref: 2, debit: 3, credit: 4, details: 6, beneficiary: 7, oppAcc: 8 };
+          for (var i = 0; i < Math.min(35, rows.length); i++) {
+            var normRow = rows[i].map(normalizeVN);
+            var hasDate = normRow.some(function(c) { return c.indexOf('ngay giao dich') !== -1 || c.indexOf('transaction date') !== -1; });
+            var hasDebit = normRow.some(function(c) { return c.indexOf('phat sinh no') !== -1 || c === 'debit'; });
+            if (hasDate && hasDebit) {
+              headerIdx = i;
+              normRow.forEach(function(c, idx) {
+                if (c.indexOf('ngay giao dich') !== -1 || c.indexOf('transaction date') !== -1) colMap.date = idx;
+                else if (c.indexOf('so but toan') !== -1 || c.indexOf('transaction no') !== -1) colMap.ref = idx;
+                else if (c.indexOf('phat sinh no') !== -1 || c === 'debit') colMap.debit = idx;
+                else if (c.indexOf('phat sinh co') !== -1 || c === 'credit') colMap.credit = idx;
+                else if (c.indexOf('noi dung') !== -1 || c === 'details') colMap.details = idx;
+                else if (c.indexOf('don vi thu huong') !== -1 || c.indexOf('beneficiary') !== -1) colMap.beneficiary = idx;
+                else if (c === 'tai khoan' || c === 'account') colMap.oppAcc = idx;
+              });
+              break;
+            }
+          }
+
+          if (headerIdx === -1) {
+            showToast('⚠️ Không nhận diện được cấu trúc bảng sao kê MB Bank!');
+            return;
+          }
+
+          var parsed = [];
+          var creditCount = 0, creditSum = 0, debitCount = 0, debitSum = 0;
+
+          for (var r = headerIdx + 1; r < rows.length; r++) {
+            var row = rows[r];
+            var firstCellNorm = normalizeVN(row[colMap.date]);
+            if (firstCellNorm.indexOf('tong phat sinh') !== -1 || firstCellNorm.indexOf('so du cuoi ky') !== -1) break;
+
+            var timeStr = parseMbStatementDate(row[colMap.date]);
+            if (!timeStr) continue;
+
+            var debit = parseExcelNumber(row[colMap.debit]);
+            var credit = parseExcelNumber(row[colMap.credit]);
+            var ref = String(row[colMap.ref] || '').trim();
+            var detail = String(row[colMap.details] || '').trim();
+            var benef = String(row[colMap.beneficiary] || '').trim();
+            var oppAcc = String(row[colMap.oppAcc] || '').replace(/^-/, '').trim();
+
+            var descParts = [];
+            if (benef) descParts.push(oppAcc && oppAcc.length <= 20 ? (benef + ' - ' + oppAcc) : benef);
+            if (detail) descParts.push(detail);
+            var fullDesc = descParts.join(' | ') || 'Giao dịch MB Bank';
+
+            var isCard = /RetailMastercard/i.test(detail);
+            var accLabel = isCard ? ('MB Bank - ' + stmtAccount + ' (Thẻ)') : ('MB Bank - ' + stmtAccount);
+
+            if (credit > 0) {
+              creditCount++; creditSum += credit;
+              parsed.push({
+                thoiGian: timeStr,
+                loai: 'Thu',
+                soTien: credit,
+                taiKhoan: 'MB Bank - ' + stmtAccount,
+                noiDung: fullDesc,
+                refCode: ref ? (ref + (debit > 0 ? '-CR' : '')) : ''
+              });
+            }
+            if (debit > 0) {
+              debitCount++; debitSum += debit;
+              parsed.push({
+                thoiGian: timeStr,
+                loai: 'Chi',
+                soTien: debit,
+                taiKhoan: accLabel,
+                noiDung: fullDesc,
+                refCode: ref ? (ref + (credit > 0 ? '-DR' : '')) : ''
+              });
+            }
+          }
+
+          state.parsedStatementTxs = parsed;
+          document.getElementById('stmtFileName').textContent = file.name;
+          document.getElementById('stmtCreditInfo').textContent = creditCount + ' GD (+' + formatVND(creditSum) + ')';
+          document.getElementById('stmtDebitInfo').textContent = debitCount + ' GD (-' + formatVND(debitSum) + ')';
+          document.getElementById('stmtPreviewBox').classList.add('visible');
+
+          var btn = document.getElementById('confirmImportBtn');
+          btn.disabled = parsed.length === 0;
+          btn.textContent = parsed.length
+            ? ('Nhập ' + parsed.length + ' giao dịch (tự lọc trùng)')
+            : 'Không tìm thấy giao dịch hợp lệ';
+        } catch (err) {
+          showToast('❌ Lỗi đọc file Excel: ' + (err.message || err));
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function submitStatementImport() {
+      if (!state.parsedStatementTxs.length) return;
+      var btn = document.getElementById('confirmImportBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang đối soát & nạp vào Google Sheets...';
+
+      callBackend('importStatementBatch', { transactions: state.parsedStatementTxs })
+        .then(function(res) {
+          haptic('medium');
+          closeImportModal();
+          var added = (res && res.added) || 0;
+          var skipped = (res && res.skipped) || 0;
+          var autoCat = (res && res.autoCategorized) || 0;
+          showToast('✅ Đã nạp +' + added + ' GD mới (bỏ qua ' + skipped + ' trùng, tự phân loại ' + autoCat + ')');
+          loadDashboard();
+        })
+        .catch(function(err) {
+          showToast('❌ Lỗi nhập sao kê: ' + (err.message || err));
+          btn.disabled = false;
+          btn.textContent = 'Thử lại';
+        });
+    }
+
+    /* ========================================================================
+     * GMAIL SYNC & EVENT LISTENERS
+     * ======================================================================== */
+    function triggerGmailSync() {
+      haptic('light');
+      var btn = document.getElementById('syncGmailBtn');
+      btn.classList.add('spinning');
+      btn.disabled = true;
+
+      callBackend('syncGmail', {})
+        .then(function(stats) {
+          var added = (stats && stats.added) || 0;
+          var dup = (stats && stats.duplicatesSkipped) || 0;
+          showToast('✅ Quét Gmail xong: +' + added + ' GD mới (lọc ' + dup + ' trùng)');
+          loadDashboard();
+        })
+        .catch(function(err) { showToast('❌ Lỗi đồng bộ Gmail: ' + (err.message || err)); })
+        .finally(function() {
+          btn.classList.remove('spinning');
+          btn.disabled = false;
+        });
+    }
+
+    document.getElementById('prevMonthBtn').addEventListener('click', function() { shiftMonth(-1); });
+    document.getElementById('nextMonthBtn').addEventListener('click', function() { shiftMonth(1); });
+    document.getElementById('syncGmailBtn').addEventListener('click', triggerGmailSync);
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+    document.getElementById('openImportBtn').addEventListener('click', openImportModal);
+    document.getElementById('openAddModalBtn').addEventListener('click', openAddTxModal);
+    document.getElementById('statementFileInput').addEventListener('change', handleStatementFileSelected);
+
+    document.getElementById('txAmountInput').addEventListener('input', updateAmountPreview);
+    document.getElementById('txDescInput').addEventListener('input', onDescInputChange);
+    document.getElementById('txCategoryInput').addEventListener('change', function() {
+      state.manualCatOverride = true;
+      document.getElementById('autoCatBadge').classList.remove('visible');
+    });
+    document.getElementById('budgetLimitInput').addEventListener('input', function(e) {
+      var v = parseFloat(e.target.value) || 0;
+      document.getElementById('budgetPreviewText').textContent = '= ' + formatVND(Math.round(v * 1000));
+    });
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+      state.searchQuery = e.target.value;
+      renderTransactions();
+    });
+
+    ['txModal', 'budgetModal', 'importModal'].forEach(function(id) {
+      document.getElementById(id).addEventListener('click', function(e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+    });
+
+    // Khởi tạo giao diện Sáng / Tối từ bộ nhớ (mặc định Light Liquid Glass sáng đẹp)
+    var savedTheme = localStorage.getItem('SO_THU_CHI_THEME') || 'light';
+    applyTheme(savedTheme);
+    loadDashboard();
+if ('serviceWorker' in navigator) { window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function(){}); }); }
+  </script>
+</body>
+</html>
