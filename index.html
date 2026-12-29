@@ -433,6 +433,71 @@
     .top-list-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .top-list-sub { font-size: 10.5px; color: var(--text-secondary); margin-top: 2px; }
 
+    /* Touch-Friendly Liquid Glass Monthly Calendar Heatmap */
+    .cal-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 8px;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 5px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .cal-cell {
+      min-height: 48px;
+      padding: 4px 2px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--glass-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+      font-family: inherit;
+    }
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .cal-cell.no-tx { opacity: 0.52; }
+    .cal-cell:not(.empty):hover { border-color: var(--accent); transform: translateY(-1px); }
+    .cal-cell:not(.empty):active { transform: scale(0.92); }
+    .cal-cell.heat-1 { background: rgba(244, 63, 94, 0.08); border-color: rgba(244, 63, 94, 0.22); }
+    .cal-cell.heat-2 { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.36); }
+    .cal-cell.heat-3 { background: rgba(244, 63, 94, 0.26); border-color: rgba(244, 63, 94, 0.55); }
+    .cal-cell.has-thu-only { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.35); }
+    .cal-day-num { font-size: 11.5px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+    .cal-val {
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-val.chi { color: var(--rose); }
+    .cal-val.thu { color: var(--emerald); }
+
     .summary-card.bal-card::after { background: #6366f1; }
     .dot.bal { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
     .summary-value.bal { color: var(--violet); }
@@ -1723,9 +1788,24 @@
         <button class="close-btn" onclick="document.getElementById('monthCompareModal').classList.remove('open')">✕</button>
       </div>
       <div id="monthCompareBody"></div>
-      <div class="bar-canvas-box" style="height:145px;margin:10px 0 12px">
+
+      <div class="cal-head-bar">
+        <span style="font-size:12px;font-weight:800;color:var(--text-secondary)" id="modalDailyHeading">📅 Chọn ngày để xem GD</span>
+        <div class="unit-toggle">
+          <button type="button" class="unit-btn active" id="dailyViewCalBtn" onclick="setModalDailyView('calendar')">📅 Lịch</button>
+          <button type="button" class="unit-btn" id="dailyViewChartBtn" onclick="setModalDailyView('chart')">📊 Cột</button>
+        </div>
+      </div>
+
+      <div id="modalDailyCalendarWrap">
+        <div class="cal-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+        <div class="cal-grid" id="modalDailyCalendar"></div>
+      </div>
+
+      <div id="modalDailyChartWrap" class="bar-canvas-box" style="height:165px;margin:6px 0 12px;display:none">
         <canvas id="modalDailyChart"></canvas>
       </div>
+
       <button type="button" class="btn-primary" id="monthCompareSwitchBtn" style="display:none">Mở toàn bộ tháng này →</button>
     </div>
   </div>
@@ -2550,21 +2630,58 @@
         '<div style="font-size:12px;font-weight:800;color:var(--rose);margin:8px 0 6px">🔥 Khoản Chi nổi bật nhất</div>' +
         renderTopCards(m.topChi, false) +
         '<div style="font-size:12px;font-weight:800;color:var(--emerald);margin:8px 0 6px">🏆 Khoản Thu nổi bật nhất</div>' +
-        renderTopCards(m.topThu, true) +
-        '<div style="font-size:12px;font-weight:800;color:var(--text-secondary);margin-top:8px">📅 Thu - Chi từng ngày trong ' + escapeHtml(m.label) + ' <span style="font-weight:600;color:var(--accent)">(chạm ngày để xem GD)</span>:</div>';
+        renderTopCards(m.topThu, true);
 
-      // Vẽ biểu đồ Thu & Chi từng ngày trong modal so sánh + chạm vào cột ngày mở chi tiết giao dịch ngày đó!
+      document.getElementById('modalDailyHeading').textContent = '📅 Chi tiết từng ngày ' + m.label + ' (chạm ô ngày)';
+
+      // 1. Dựng Lịch Nhiệt (Calendar Heatmap) cực dễ chạm bằng ngón tay trên điện thoại
       var p = monthKey.split('-');
-      var daysInMonth = new Date(parseInt(p[0], 10), parseInt(p[1], 10), 0).getDate();
+      var y = parseInt(p[0], 10), mo = parseInt(p[1], 10);
+      var daysInMonth = new Date(y, mo, 0).getDate();
+      // Thứ 2 = 0 ... Chủ nhật = 6
+      var firstWeekday = (new Date(y, mo - 1, 1).getDay() + 6) % 7;
+
       var dMap = {};
-      daily.forEach(function(item) { dMap[parseInt(item.day, 10)] = item; });
+      var maxChiDay = 0;
+      daily.forEach(function(item) {
+        var dn = parseInt(item.day, 10);
+        dMap[dn] = item;
+        if (item.chi > maxChiDay) maxChiDay = item.chi;
+      });
+
+      var calHtml = '';
+      for (var blank = 0; blank < firstWeekday; blank++) {
+        calHtml += '<div class="cal-cell empty"></div>';
+      }
       var dLabels = [], dChiVals = [], dThuVals = [];
       for (var d = 1; d <= daysInMonth; d++) {
-        dLabels.push(String(d).padStart(2, '0'));
-        var rec = dMap[d] || { chi: 0, thu: 0 };
+        var dayStr = String(d).padStart(2, '0');
+        dLabels.push(dayStr);
+        var rec = dMap[d] || { chi: 0, thu: 0, count: 0 };
         dChiVals.push(rec.chi);
         dThuVals.push(rec.thu);
+
+        var cls = 'cal-cell';
+        if (!rec.chi && !rec.thu) {
+          cls += ' no-tx';
+        } else if (rec.chi > 0) {
+          var ratio = maxChiDay > 0 ? (rec.chi / maxChiDay) : 0;
+          cls += ratio >= 0.45 ? ' heat-3' : (ratio >= 0.12 ? ' heat-2' : ' heat-1');
+        } else if (rec.thu > 0) {
+          cls += ' has-thu-only';
+        }
+
+        calHtml +=
+          '<button type="button" class="' + cls + '" onclick="openDayDetailModal(\'' + dayStr + '\',\'' + monthKey + '\')">' +
+            '<span class="cal-day-num">' + d + '</span>' +
+            (rec.chi > 0 ? '<span class="cal-val chi">-' + formatShortVND(rec.chi) + '</span>' : '') +
+            (rec.thu > 0 ? '<span class="cal-val thu">+' + formatShortVND(rec.thu) + '</span>' : '') +
+          '</button>';
       }
+      document.getElementById('modalDailyCalendar').innerHTML = calHtml;
+      setModalDailyView('calendar');
+
+      // 2. Dựng Biểu đồ cột dự phòng với intersect:false (chạm bất cứ đâu theo chiều dọc cột đều nhận ngày!)
       var mCtx = document.getElementById('modalDailyChart').getContext('2d');
       if (state.modalDailyChart) state.modalDailyChart.destroy();
       var tickColor = getCssVar('--chart-tick') || '#64748b';
@@ -2580,9 +2697,11 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          onClick: function(_, elems) {
-            if (elems && elems.length) {
-              openDayDetailModal(dLabels[elems[0].index], monthKey);
+          interaction: { mode: 'index', intersect: false },
+          onClick: function(evt, _, chart) {
+            var pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, true);
+            if (pts && pts.length) {
+              openDayDetailModal(dLabels[pts[0].index], monthKey);
             }
           },
           plugins: {
@@ -2615,6 +2734,17 @@
       }
 
       document.getElementById('monthCompareModal').classList.add('open');
+    }
+
+    function setModalDailyView(mode) {
+      var isCal = mode !== 'chart';
+      document.getElementById('dailyViewCalBtn').classList.toggle('active', isCal);
+      document.getElementById('dailyViewChartBtn').classList.toggle('active', !isCal);
+      document.getElementById('modalDailyCalendarWrap').style.display = isCal ? 'block' : 'none';
+      document.getElementById('modalDailyChartWrap').style.display = isCal ? 'none' : 'block';
+      if (!isCal && state.modalDailyChart) {
+        setTimeout(function() { state.modalDailyChart.resize(); }, 40);
+      }
     }
 
     function openBudgetDetailModal(category) {
