@@ -380,22 +380,19 @@
 
     .month-chips {
       display: flex;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 5px;
       margin-top: 10px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
     }
-    .month-chips::-webkit-scrollbar { display: none; }
     .m-chip {
       flex-shrink: 0;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 999px;
       border: 1px solid var(--glass-border-subtle);
       background: var(--glass-sub);
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -540,13 +537,19 @@
 
     .charts-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 14px;
       margin-bottom: 14px;
     }
 
+    .charts-grid > .glass {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
     @media (max-width: 720px) {
-      .charts-grid { grid-template-columns: 1fr; }
+      .charts-grid { grid-template-columns: minmax(0, 1fr); }
     }
 
     .panel {
@@ -635,7 +638,7 @@
     .legend-right { text-align: right; white-space: nowrap; font-weight: 700; font-size: 12px; }
     .legend-pct { color: var(--text-muted); font-weight: 600; margin-left: 4px; }
 
-    .bar-canvas-box { position: relative; height: 205px; width: 100%; }
+    .bar-canvas-box { position: relative; height: 205px; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
 
     /* Budgets */
     .budget-list { display: flex; flex-direction: column; gap: 11px; }
@@ -1062,6 +1065,9 @@
       padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
+    #dayDetailModal { z-index: 115; }
+    #txDetailModal { z-index: 130; }
+    #txModal, #budgetModal, #balanceModal { z-index: 145; }
     @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
 
     .modal-sheet {
@@ -1432,23 +1438,12 @@
         <div class="glass panel" style="margin-bottom:0">
           <div class="panel-header">
             <div class="panel-title">Thu - Chi 6 tháng gần nhất</div>
-            <span class="panel-badge">Chạm tháng để so sánh</span>
+            <span class="panel-badge">Chạm tháng để xem</span>
           </div>
           <div class="bar-canvas-box">
             <canvas id="barChart"></canvas>
           </div>
           <div class="month-chips" id="sixMonthChips"></div>
-        </div>
-      </div>
-
-      <!-- Daily Spending Breakdown Chart -->
-      <div class="glass panel">
-        <div class="panel-header">
-          <div class="panel-title">Chi tiêu từng ngày trong tháng</div>
-          <span class="panel-badge" id="dailyChartBadge">Chạm ngày để xem GD</span>
-        </div>
-        <div class="bar-canvas-box" style="height:175px">
-          <canvas id="dailyChart"></canvas>
         </div>
       </div>
 
@@ -1804,7 +1799,6 @@
       if (state && state.data) {
         renderDonutChart();
         renderBarChart();
-        renderDailyChart();
       }
     }
 
@@ -2220,7 +2214,6 @@
       renderSummary();
       renderDonutChart();
       renderBarChart();
-      renderDailyChart();
       renderBudgets();
       renderCategoryPills();
       renderTransactions();
@@ -2435,116 +2428,69 @@
       if (chipsEl) {
         chipsEl.innerHTML = trend.map(function(m) {
           var isCur = m.monthKey === state.selectedMonth ? ' cur' : '';
-          return '<button class="m-chip' + isCur + '" onclick="openMonthCompareModal(\'' + m.monthKey + '\')">📊 ' + escapeHtml(m.label) + '</button>';
+          return '<button class="m-chip' + isCur + '" onclick="openMonthCompareModal(\'' + m.monthKey + '\')">' + escapeHtml(m.label) + '</button>';
         }).join('');
       }
     }
 
-    function renderDailyChart() {
-      var trend = (state.data && state.data.sixMonthTrend) || [];
-      var curMonthObj = trend.find(function(m) { return m.monthKey === state.selectedMonth; });
-      var dailyList = (curMonthObj && curMonthObj.daily) || [];
+    function openDayDetailModal(dayStr, monthKeyOverride) {
+      haptic('light');
+      var targetMonth = monthKeyOverride || state.selectedMonth;
+      var targetPrefix = targetMonth + '-' + dayStr;
+      var p = targetMonth.split('-');
+      document.getElementById('dayDetailTitle').textContent = '📅 Ngày ' + dayStr + '/' + p[1] + '/' + p[0];
 
-      var parts = state.selectedMonth.split('-');
-      var daysInMonth = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10), 0).getDate();
-      var dayMap = {};
-      dailyList.forEach(function(d) { dayMap[parseInt(d.day, 10)] = d; });
+      var renderDayBody = function(txPool) {
+        var txs = (txPool || []).filter(function(t) {
+          return t.thoiGian && t.thoiGian.indexOf(targetPrefix) === 0;
+        });
+        var sumThu = 0, sumChi = 0;
+        txs.forEach(function(t) {
+          if (t.loai === 'Thu') sumThu += t.soTien;
+          else if (t.loai === 'Chi') sumChi += t.soTien;
+        });
 
-      var labels = [], chiVals = [], thuVals = [];
-      var peakDay = null, peakChi = 0, activeDays = 0;
-      for (var d = 1; d <= daysInMonth; d++) {
-        labels.push(String(d).padStart(2, '0'));
-        var rec = dayMap[d] || { chi: 0, thu: 0 };
-        chiVals.push(rec.chi);
-        thuVals.push(rec.thu);
-        if (rec.chi > 0) activeDays++;
-        if (rec.chi > peakChi) { peakChi = rec.chi; peakDay = String(d).padStart(2, '0'); }
+        // Lưu tạm giao dịch tháng khác để bấm xem chi tiết từng dòng vẫn hoạt động
+        state.extraDetailTxs = txs;
+
+        document.getElementById('dayDetailBody').innerHTML =
+          '<div class="stat-mini-grid">' +
+            '<div class="stat-mini"><div class="stat-mini-label">Thu trong ngày</div><div class="stat-mini-val" style="color:var(--emerald)">+' + formatVND(sumThu) + '</div></div>' +
+            '<div class="stat-mini"><div class="stat-mini-label">Chi trong ngày</div><div class="stat-mini-val" style="color:var(--rose)">-' + formatVND(sumChi) + '</div></div>' +
+          '</div>' +
+          '<div class="tx-list" style="max-height:320px;overflow-y:auto">' +
+            (txs.length ? txs.map(buildTxItemHtml).join('') : '<div class="empty-state">Không có giao dịch nào trong ngày này.</div>') +
+          '</div>';
+      };
+
+      document.getElementById('dayDetailModal').classList.add('open');
+
+      if (targetMonth === state.selectedMonth && state.data) {
+        renderDayBody(state.data.transactions || []);
+        return;
       }
 
-      var badgeEl = document.getElementById('dailyChartBadge');
-      if (badgeEl) {
-        badgeEl.textContent = peakDay ? ('Đỉnh ngày ' + peakDay + ': ' + formatShortVND(peakChi)) : 'Chạm ngày để xem GD';
-      }
-
-      var ctx = document.getElementById('dailyChart').getContext('2d');
-      if (state.dailyChart) state.dailyChart.destroy();
-
-      var tickColor = getCssVar('--chart-tick') || '#64748b';
-      var gridColor = getCssVar('--chart-grid') || 'rgba(100,116,139,0.12)';
-
-      state.dailyChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: labels,
-          datasets: [
-            {
-              label: 'Chi',
-              data: chiVals,
-              backgroundColor: 'rgba(244, 63, 94, 0.82)',
-              borderRadius: 4,
-              maxBarThickness: 12
-            },
-            {
-              label: 'Thu',
-              data: thuVals,
-              backgroundColor: 'rgba(16, 185, 129, 0.82)',
-              borderRadius: 4,
-              maxBarThickness: 12
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          onClick: function(_, elems) {
-            if (elems && elems.length) {
-              var dayStr = labels[elems[0].index];
-              openDayDetailModal(dayStr);
-            }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                title: function(items) { return 'Ngày ' + items[0].label + '/' + parts[1] + '/' + parts[0]; },
-                label: function(c) { return ' ' + c.dataset.label + ': ' + formatVND(c.raw); }
-              }
-            }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 9.5 }, maxRotation: 0 } },
-            y: {
-              grid: { color: gridColor },
-              ticks: { color: tickColor, font: { size: 10 }, callback: function(v) { return formatShortVND(v); } }
-            }
+      // Nếu đang xem ngày của tháng khác -> lấy từ cache hoặc gọi nhanh Backend
+      try {
+        var cached = localStorage.getItem(getMonthCacheKey(targetMonth));
+        if (cached) {
+          var parsedCache = JSON.parse(cached);
+          if (parsedCache && parsedCache.transactions) {
+            renderDayBody(parsedCache.transactions);
+            return;
           }
         }
-      });
-    }
+      } catch (e) {}
 
-    function openDayDetailModal(dayStr) {
-      haptic('light');
-      var targetPrefix = state.selectedMonth + '-' + dayStr;
-      var txs = (state.data && state.data.transactions || []).filter(function(t) {
-        return t.thoiGian && t.thoiGian.indexOf(targetPrefix) === 0;
-      });
-      var sumThu = 0, sumChi = 0;
-      txs.forEach(function(t) {
-        if (t.loai === 'Thu') sumThu += t.soTien;
-        else if (t.loai === 'Chi') sumChi += t.soTien;
-      });
-
-      var p = state.selectedMonth.split('-');
-      document.getElementById('dayDetailTitle').textContent = '📅 Ngày ' + dayStr + '/' + p[1] + '/' + p[0];
-      document.getElementById('dayDetailBody').innerHTML =
-        '<div class="stat-mini-grid">' +
-          '<div class="stat-mini"><div class="stat-mini-label">Thu trong ngày</div><div class="stat-mini-val" style="color:var(--emerald)">+' + formatVND(sumThu) + '</div></div>' +
-          '<div class="stat-mini"><div class="stat-mini-label">Chi trong ngày</div><div class="stat-mini-val" style="color:var(--rose)">-' + formatVND(sumChi) + '</div></div>' +
-        '</div>' +
-        '<div class="tx-list" style="max-height:320px;overflow-y:auto">' +
-          (txs.length ? txs.map(buildTxItemHtml).join('') : '<div class="empty-state">Không có giao dịch nào trong ngày này.</div>') +
-        '</div>';
-      document.getElementById('dayDetailModal').classList.add('open');
+      document.getElementById('dayDetailBody').innerHTML = '<div class="loader-overlay" style="padding:24px"><div class="spinner"></div><div>Đang tải giao dịch ngày ' + dayStr + '/' + p[1] + '...</div></div>';
+      callBackend('dashboard', { month: targetMonth })
+        .then(function(monthData) {
+          try { localStorage.setItem(getMonthCacheKey(targetMonth), JSON.stringify(monthData)); } catch (e) {}
+          renderDayBody((monthData && monthData.transactions) || []);
+        })
+        .catch(function(err) {
+          document.getElementById('dayDetailBody').innerHTML = '<div class="empty-state" style="color:var(--rose)">⚠️ Lỗi tải dữ liệu: ' + escapeHtml(err.message || err) + '</div>';
+        });
     }
 
     function formatDiffBadge(diff, pct, isChi) {
@@ -2605,17 +2551,19 @@
         renderTopCards(m.topChi, false) +
         '<div style="font-size:12px;font-weight:800;color:var(--emerald);margin:8px 0 6px">🏆 Khoản Thu nổi bật nhất</div>' +
         renderTopCards(m.topThu, true) +
-        '<div style="font-size:12px;font-weight:800;color:var(--text-secondary);margin-top:8px">📅 Chi tiêu từng ngày trong ' + escapeHtml(m.label) + ':</div>';
+        '<div style="font-size:12px;font-weight:800;color:var(--text-secondary);margin-top:8px">📅 Thu - Chi từng ngày trong ' + escapeHtml(m.label) + ' <span style="font-weight:600;color:var(--accent)">(chạm ngày để xem GD)</span>:</div>';
 
-      // Vẽ biểu đồ chi tiêu từng ngày trong modal so sánh
+      // Vẽ biểu đồ Thu & Chi từng ngày trong modal so sánh + chạm vào cột ngày mở chi tiết giao dịch ngày đó!
       var p = monthKey.split('-');
       var daysInMonth = new Date(parseInt(p[0], 10), parseInt(p[1], 10), 0).getDate();
       var dMap = {};
-      daily.forEach(function(item) { dMap[parseInt(item.day, 10)] = item.chi; });
-      var dLabels = [], dVals = [];
+      daily.forEach(function(item) { dMap[parseInt(item.day, 10)] = item; });
+      var dLabels = [], dChiVals = [], dThuVals = [];
       for (var d = 1; d <= daysInMonth; d++) {
         dLabels.push(String(d).padStart(2, '0'));
-        dVals.push(dMap[d] || 0);
+        var rec = dMap[d] || { chi: 0, thu: 0 };
+        dChiVals.push(rec.chi);
+        dThuVals.push(rec.thu);
       }
       var mCtx = document.getElementById('modalDailyChart').getContext('2d');
       if (state.modalDailyChart) state.modalDailyChart.destroy();
@@ -2624,14 +2572,30 @@
         type: 'bar',
         data: {
           labels: dLabels,
-          datasets: [{ label: 'Chi', data: dVals, backgroundColor: 'rgba(244, 63, 94, 0.8)', borderRadius: 4 }]
+          datasets: [
+            { label: 'Chi', data: dChiVals, backgroundColor: 'rgba(244, 63, 94, 0.82)', borderRadius: 4, maxBarThickness: 11 },
+            { label: 'Thu', data: dThuVals, backgroundColor: 'rgba(16, 185, 129, 0.82)', borderRadius: 4, maxBarThickness: 11 }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return ' Chi: ' + formatVND(c.raw); } } } },
+          onClick: function(_, elems) {
+            if (elems && elems.length) {
+              openDayDetailModal(dLabels[elems[0].index], monthKey);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: function(items) { return 'Ngày ' + items[0].label + '/' + p[1] + '/' + p[0]; },
+                label: function(c) { return ' ' + c.dataset.label + ': ' + formatVND(c.raw); }
+              }
+            }
+          },
           scales: {
-            x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 9 } } },
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 9 }, maxRotation: 0 } },
             y: { grid: { color: getCssVar('--chart-grid') }, ticks: { color: tickColor, font: { size: 9.5 }, callback: formatShortVND } }
           }
         }
@@ -2820,9 +2784,17 @@
       '</div>';
     }
 
+    function findTxById(txId) {
+      var list1 = (state.data && state.data.transactions) || [];
+      var found = list1.find(function(t) { return t.id === txId; });
+      if (found) return found;
+      var list2 = state.extraDetailTxs || [];
+      return list2.find(function(t) { return t.id === txId; }) || null;
+    }
+
     function openTxDetailModal(txId) {
       haptic('light');
-      var tx = (state.data && state.data.transactions || []).find(function(t) { return t.id === txId; });
+      var tx = findTxById(txId);
       if (!tx) return;
 
       var amtClass = tx.loai === 'Thu' ? 'thu' : (tx.loai === 'Chuyển nội bộ' ? 'noibo' : 'chi');
@@ -3045,7 +3017,7 @@
 
     function openEditTxModal(txId) {
       haptic('light');
-      var tx = (state.data.transactions || []).find(function(t) { return t.id === txId; });
+      var tx = findTxById(txId);
       if (!tx) return;
       state.manualCatOverride = true;
       document.getElementById('txModalTitle').textContent = 'Phân loại / Sửa giao dịch';

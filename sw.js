@@ -1,4 +1,4 @@
-const CACHE_NAME = 'so-thu-chi-v5';
+const CACHE_NAME = 'so-thu-chi-v6';
 const STATIC_ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
