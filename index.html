@@ -3507,9 +3507,11 @@
           closeImportModal();
           var added = (res && res.added) || 0;
           var skipped = (res && res.skipped) || 0;
+          var merged = (res && res.mergedManual) || 0;
           var autoCat = (res && res.autoCategorized) || 0;
+          var mergeTxt = merged > 0 ? (', gộp đối soát ' + merged + ' GD nhập tay') : '';
           var balTxt = (res && res.balanceUpdated) ? ' + Đã chốt số dư!' : '';
-          showToast('✅ Đã nạp +' + added + ' GD mới (lọc ' + skipped + ' trùng, tự phân loại ' + autoCat + ')' + balTxt);
+          showToast('✅ Nạp +' + added + ' GD mới (lọc ' + skipped + ' trùng' + mergeTxt + ', tự phân loại ' + autoCat + ')' + balTxt);
           loadDashboard(true);
         })
         .catch(function(err) {
